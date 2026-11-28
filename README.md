@@ -28,6 +28,10 @@
 | --- | --- |
 | ![设置](preview/settings.png) | ![边缘折射](preview/edge-refraction.png) |
 
+| 搜索框自由拖动 |
+| --- |
+| ![自由拖动](preview/free-drag.png) |
+
 更多：商店截图（[主界面](store/screenshots/01-main.png) · [快捷菜单](store/screenshots/02-menu.png) · [玻璃设置](store/screenshots/03-settings.png)）、[实时玻璃渲染演示](preview/liquid-glass-demo.png)。
 
 ## 🚀 安装
