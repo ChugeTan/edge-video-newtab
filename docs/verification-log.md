@@ -182,3 +182,11 @@
 - 冒烟测试：40/40 通过，0 JS 错误
 - 真实 Edge 已重新加载扩展：扩展页显示「Chugetan视频新标签页 1.4.0」，无错误
 - 代码仓库：待提交（v1.4.0 改名 commit）
+## v1.4.0 商店提交（2026-11-28 18:20）
+
+- 已提交商店更新：**Chugetan视频新标签页 v1.4.0**，状态 **In review**（预计 7 个工作日）
+- 当前在架版本仍为 v1.3.0（旧名 视频新标签页）；审核通过后商店自动切换到 v1.4.0
+- 商店列表处理：Extension name 已自动更新为「Chugetan视频新标签页」；英文描述首句已改为「Chugetan Video New Tab turns your Edge new tab page into a private cinema...」
+- 认证备注：已填写 1,173 字符英文说明（改名说明 + 6 步测试步骤，无需账号凭据）
+- 提交成功截图：`D:\EdgeVideoNewTab\提交成功截图-v1.4.0.png`
+- 代码仓库：提交 `e168cc5`（改名 + 文档/发行包同步）

@@ -45,7 +45,7 @@
 已在 **Microsoft Edge 加载项商店** 上架：
 
 - 名称：Chugetan视频新标签页
-- 版本：1.4.0
+- 版本：v1.3.0 Live；v1.4.0（改名版）已提交审核，预计 7 个工作日内更新
 - Store ID：`0RDCKBMWDVNB`
 - CRX ID：`ddccmlebbnfkjbfkkkpcdfpgonmidgni`
 
