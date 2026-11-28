@@ -1,7 +1,7 @@
 # Store listing (English)
 
 ## Name
-Video New Tab
+Chugetan Video New Tab
 
 ## Short description (<=132 chars)
 Turn Edge new tab into a cinematic video background with a real-time WebGL liquid-glass search bar, clock and playlist.
@@ -9,7 +9,7 @@ Turn Edge new tab into a cinematic video background with a real-time WebGL liqui
 ## Detailed description
 Turn your Edge new tab into a private cinema.
 
-Video New Tab replaces the default new tab page with a looping video background and a real-time rendered liquid-glass search bar. Frost, lens refraction and chromatic dispersion are all adjustable.
+Chugetan Video New Tab replaces the default new tab page with a looping video background and a real-time rendered liquid-glass search bar. Frost, lens refraction and chromatic dispersion are all adjustable.
 
 Features
 • Video background: built-in demo video, plus local video files (drag & drop) or direct video URLs.

@@ -131,7 +131,7 @@
 > 待办（需账号本人操作）：注册免费 Microsoft Edge 开发者账号 → Partner Center 创建扩展 → 上传 zip、填写列表与隐私 → 提交审核（通常 1～7 个工作日）。
 ## 提交 Microsoft Edge 加载项商店（2026-10-24 14:30）
 
-- 开发者账号注册成功：Individual / 发布者 ChugeTan / Seller ID <seller-id>。
+- 开发者账号注册成功：Individual / 发布者 ChugeTan / Seller ID 96872000。
 - 创建扩展「视频新标签页」并上传 v1.2.0 发行包，包校验通过。
 - 完成全部提交步骤：Availability（Public，241 个市场）、Properties（娱乐分类）、Privacy（无数据收集 + 权限说明 + 合规声明）、Store listings（English US - Complete）。
 - 按用户要求把大小宣传图改为**纯截图、无文字**版本（440×280 / 1400×560，均由真实截图缩放裁切生成）。
@@ -139,3 +139,46 @@
 - 当前状态：**In review（审核中）**，预计 7 个工作日内出结果。
 - Store ID：`0RDCKBMWDVNB`；CRX ID：`ddccmlebbnfkjbfkkkpcdfpgonmidgni`。
 - 提交成功截图：`D:\EdgeVideoNewTab\提交成功截图.png`。
+## GitHub 仓库上线（2026-10-31 13:30）
+
+- 仓库地址：https://github.com/ChugeTan/edge-video-newtab （公开）
+- 首次提交：`c1e4957` feat: 视频新标签页 v1.2.0 — Edge 视频背景 + WebGL 液态玻璃搜索框
+- 内容：扩展源码（extension/）、文档（docs/）、商店上架材料（store/）、预览截图（preview/）、README
+- 脱敏：公开仓库中已移除邮箱、手机号、地址、Seller ID 等个人信息
+- 推送方式：SSH（ssh.github.com:443，密钥 ~/.ssh/id_ed25519_gh）
+## 搜索框移到左上角（2026-11-07 23:45）
+
+- 新布局：搜索框默认放在**左上角**（距顶部 30px、左侧 38px），宽度调整为 620px；检测到时钟/日期可见时自动下移到时钟下方，避免遮挡。
+- 新增设置项：设置 → 页面元素 → **搜索框位置**（左上角 / 居中），即时生效并持久化；旧数据默认迁移为左上角。
+- 真机与无头浏览器均已验证：时钟隐藏时位于左上角，时钟可见时自动避让；可随时切回居中。
+- 同步更新：GitHub 仓库提交 467bbc9；预览图与使用说明已更新。
+- 改版后整包 SHA-256：`DD95500C75C77E172DCEAF8DA319F55BF480F048274EAA79799D613BBDA37B41`
+## v1.3.0 商店更新包核验（2026-11-07 23:55）
+
+- 发行包 `商店上架材料/视频新标签页-v1.3.0.zip`（2.30 MB，10 个文件）核验通过：
+  - CRC 完整性 OK；条目路径全部为正斜杠，`manifest.json` 位于 zip 根目录；
+  - `manifest.version = 1.3.0`，高于商店已提交的 1.2.0；
+  - `newtab.html` 引用的 css/style.css、js/app.js、js/glass.js、icons/icon32.png 全部在包内，无缺失；
+  - 权限未变化（storage + unlimitedStorage），无远程代码；`media/demo.mp4` 2.15 MB 随包分发。
+- 截图 3 张（1280×800）与大小宣传图已按新 UI（搜索框左上角）重新生成；Logo 300×300 未变。
+- 仓库已提交 `805bfae release: v1.3.0`。
+- 剩余工作仅为 Partner Center 内的「更新」提交，步骤与可粘贴文案见 `商店上架材料/更新提交说明-v1.3.0.md`。
+## v1.3.0 已提交 Microsoft Edge 加载项审核（2026-11-08 00:05）
+
+- 通过屏幕操作在 Partner Center 完成 v1.3.0 更新提交：
+  - 确认草稿包为 `视频新标签页-v1.3.0.zip`（Version 1.3.0，Status Complete，包校验通过）；
+  - 核对商店列表：3 张 1280×800 截图 + 小宣传图 440×280 + 大宣传图 1400×560 均为新版素材，名称/描述已同步 1.3.0 内容；
+  - 认证备注填写 1,840/2,000 字符英文说明（更新点、2 分钟测试步骤、无远程代码/无数据收集）。
+- 提交结果：Extension overview 显示 `UPDATE · 视频新标签页 版本 1.3.0 · In review`，微软提示 7 个工作日内答复；1.2.0 仍为 Live，用户当前不受影响。
+- 提交成功截图：`D:\EdgeVideoNewTab\提交成功截图-v1.3.0.png`。
+- 表单说明：提交页选择「Yes, I need to provide credentials, accounts, or other info for testers」，因为选 No 会禁用认证备注输入框；备注正文已写明无需账号凭据。
+
+## v1.4.0 改名核验（2026-11-28）
+
+- 产品名：视频新标签页 → **Chugetan视频新标签页**（manifest name；short_name = Chugetan新标签页）
+- manifest.version = 1.4.0（商店当前在架 1.3.0，满足升级要求）
+- 发行包：`商店上架材料/Chugetan视频新标签页-v1.4.0.zip`（2301339 字节，10 个文件，manifest 位于 zip 根目录）
+- 扩展源码/部署目录/仓库三处文件一致，整包 SHA-256：`A6BAD34B0D9FFF73E740D03D06091DE5824603FFFAA41BA2638E39CF769A6DBB`
+- 冒烟测试：40/40 通过，0 JS 错误
+- 真实 Edge 已重新加载扩展：扩展页显示「Chugetan视频新标签页 1.4.0」，无错误
+- 代码仓库：待提交（v1.4.0 改名 commit）

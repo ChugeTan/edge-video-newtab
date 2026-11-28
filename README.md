@@ -1,8 +1,8 @@
-# 视频新标签页 · Video New Tab
+# Chugetan视频新标签页 · Chugetan Video New Tab
 
 > 把 Edge 新标签页变成可自由更换视频的沉浸式背景，搭配 WebGL 实时渲染的「液态玻璃」搜索框。
 
-![视频新标签页主界面](preview/newtab.png)
+![Chugetan视频新标签页主界面](preview/newtab.png)
 
 一个 Microsoft Edge 新标签页扩展：用循环播放的视频替代默认新标签页背景，并内置一块实时渲染的液态玻璃搜索框。支持本地视频、视频直链、播放列表、时钟日期和玻璃参数调节，所有数据只保存在本机。
 
@@ -44,8 +44,8 @@
 
 已在 **Microsoft Edge 加载项商店** 上架：
 
-- 名称：视频新标签页
-- 版本：1.3.0
+- 名称：Chugetan视频新标签页
+- 版本：1.4.0
 - Store ID：`0RDCKBMWDVNB`
 - CRX ID：`ddccmlebbnfkjbfkkkpcdfpgonmidgni`
 
@@ -101,7 +101,7 @@ preview/        预览截图
 - [隐私政策](store/privacy-policy.md)
 - [提交指南](store/submission-guide.md) / [审核测试说明](store/review-notes.md)
 - [提交记录](store/submission-record.md)
-- 发行包：[video-new-tab-v1.2.0.zip](store/package/video-new-tab-v1.3.0.zip)
+- 发行包：[chugetan-video-new-tab-v1.4.0.zip](store/package/chugetan-video-new-tab-v1.4.0.zip)
 - 截图、宣传图、商店 Logo
 
 ## 📄 更多文档

@@ -1,6 +1,6 @@
 # 隐私政策 / Privacy Policy
 
-**扩展名称：** 视频新标签页（Video New Tab）
+**扩展名称：** Chugetan视频新标签页（Chugetan Video New Tab）
 **更新日期：** 2026-10-24
 **适用范围：** Microsoft Edge 加载项商店版本
 

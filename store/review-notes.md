@@ -1,6 +1,6 @@
 # 给认证团队的测试说明（Notes for certification）
 
-扩展名称：视频新标签页（Video New Tab）
+扩展名称：Chugetan视频新标签页（Chugetan Video New Tab）
 版本：1.2.0
 
 ## 功能概述
