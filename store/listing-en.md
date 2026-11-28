@@ -14,7 +14,7 @@ Chugetan Video New Tab replaces the default new tab page with a looping video ba
 Features
 • Video background: built-in demo video, plus local video files (drag & drop) or direct video URLs.
 • Playlist: manage multiple videos, previous / next, shuffle and auto-rotation (1-60 minutes).
-• Liquid-glass search bar: WebGL real-time frost, edge lens refraction and dispersion; 5 sliders: frost, tint, refraction, lens thickness, dispersion.
+• Liquid-glass search bar: WebGL real-time frost, edge lens refraction and dispersion; 5 sliders: frost, tint, refraction, lens thickness, dispersion; glass quality can be set to High (higher-resolution texture, 24-tap blur, 60fps) or Smooth (30fps).
 • Page elements: show / hide clock, date and search bar; search bar position (top-center / top-left / center / free-drag, top-center by default). In free-drag mode, grab the handle on the left of the search bar and place it anywhere; the position is remembered; Bing, Baidu and Google search providers.
 • Playback: a glass menu in the top-right corner switches videos and toggles sound; volume, playback speed and fit mode are adjustable.
 • Local only: your videos stay in the local Edge extension storage and are never uploaded. The extension itself collects no data.

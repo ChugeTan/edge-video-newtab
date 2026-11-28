@@ -22,6 +22,7 @@
     glassRefract: 65,
     glassEdge: 55,
     glassDisperse: 35,
+    glassQuality: 'high',
     randomOnOpen: false,
     rotateEnabled: false,
     rotateMinutes: 10,
@@ -268,6 +269,7 @@
     s.glassRefract = clamp(s.glassRefract, 0, 100, DEFAULT_SETTINGS.glassRefract);
     s.glassEdge = clamp(s.glassEdge, 0, 100, DEFAULT_SETTINGS.glassEdge);
     s.glassDisperse = clamp(s.glassDisperse, 0, 100, DEFAULT_SETTINGS.glassDisperse);
+    s.glassQuality = s.glassQuality === 'smooth' ? 'smooth' : 'high';
     s.randomOnOpen = !!s.randomOnOpen;
     s.rotateEnabled = !!s.rotateEnabled;
     s.rotateMinutes = ROTATE_MINUTES.includes(Number(s.rotateMinutes)) ? Number(s.rotateMinutes) : DEFAULT_SETTINGS.rotateMinutes;
@@ -364,6 +366,7 @@
     el.setGlassRefract = byId('set-glass-refract');
     el.setGlassEdge = byId('set-glass-edge');
     el.setGlassDisperse = byId('set-glass-disperse');
+    el.setGlassQuality = byId('set-glass-quality');
     el.glassWarp = byId('glass-warp');
     el.glassCanvas = byId('glass-canvas');
     el.edgeR = byId('lg-edge-r');
@@ -641,6 +644,7 @@
       fit: s.fit,
       sat: 1.8,
       videoScale: 1 + (s.blur || 0) / 200,
+      quality: s.glassQuality,
     });
     if (el.searchForm) {
       el.searchForm.classList.toggle('use-canvas-glass', glassRenderer.active);
@@ -714,6 +718,7 @@
     el.setGlassRefract.value = String(Math.round(s.glassRefract));
     el.setGlassEdge.value = String(Math.round(s.glassEdge));
     el.setGlassDisperse.value = String(Math.round(s.glassDisperse));
+    el.setGlassQuality.value = s.glassQuality;
     applyVideoProperties();
     applyVideoLook();
     applyGlassLook();
@@ -752,6 +757,7 @@
       sat: 1.8,
       videoScale: 1 + (s.blur || 0) / 200,
       radius: 18,
+      quality: s.glassQuality,
     });
   }
 
@@ -1203,6 +1209,12 @@
 
     el.setGlassDisperse.addEventListener('input', () => {
       state.settings.glassDisperse = clamp(Number(el.setGlassDisperse.value), 0, 100, 35);
+      applyGlassLook();
+      persistSettings();
+    });
+
+    el.setGlassQuality.addEventListener('change', () => {
+      state.settings.glassQuality = el.setGlassQuality.value === 'smooth' ? 'smooth' : 'high';
       applyGlassLook();
       persistSettings();
     });

@@ -278,7 +278,14 @@
           <label for="set-glass-disperse">色散</label>
           <input class="range" type="range" id="set-glass-disperse" min="0" max="100" step="1">
         </div>
-        <p class="tip">WebGL 实时渲染：磨砂强度控制背景模糊，玻璃浓度控制通透度，边缘折射控制透镜扭曲强度，镜片厚度控制边缘折射环带宽度，色散控制边缘的彩色分离。都拖到 0 就是完全透明玻璃。</p>
+        <div class="row">
+          <label for="set-glass-quality">玻璃画质</label>
+          <select id="set-glass-quality">
+            <option value="high">高清（60fps）</option>
+            <option value="smooth">流畅（30fps）</option>
+          </select>
+        </div>
+        <p class="tip">WebGL 实时渲染：磨砂强度控制背景模糊，玻璃浓度控制通透度，边缘折射控制透镜扭曲强度，镜片厚度控制边缘折射环带宽度，色散控制边缘的彩色分离。都拖到 0 就是完全透明玻璃。画质选「高清」用更高分辨率纹理与 60fps，老机器可切「流畅」。</p>
       </section>
       <section class="card">
         <h3>页面元素</h3>

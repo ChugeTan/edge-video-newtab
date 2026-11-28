@@ -69,10 +69,10 @@
       if (radius < 0.6) return sampleVideo(screenPos);
       vec3 acc = sampleVideo(screenPos);
       float weight = 1.0;
-      for (int i = 0; i < 9; i++) {
+      for (int i = 0; i < 24; i++) {
         float fi = float(i) + 0.5;
         float ang = fi * 2.39996323;
-        float r = sqrt(fi / 9.0) * radius;
+        float r = sqrt(fi / 24.0) * radius;
         vec2 off = vec2(cos(ang), sin(ang)) * r;
         acc += sampleVideo(screenPos + off);
         weight += 1.0;
@@ -172,10 +172,12 @@
     height: 0,
     lastTime: -1,
     lastVideo: null,
+    maxWidth: 1600,
+    changed: false,
   };
 
   function getSharedFrame(video) {
-    const maxW = 960;
+    const maxW = shared.maxWidth || 1600;
     const vw = video.videoWidth;
     const vh = video.videoHeight;
     const scale = Math.min(1, maxW / vw);
@@ -200,6 +202,7 @@
     }
     shared.width = sw;
     shared.height = sh;
+    shared.changed = changed;
     return shared;
   }
 
@@ -285,6 +288,7 @@
       dispersion: 0.04,
       radius: typeof options.radius === 'number' ? options.radius : 0,
       videoSize: null,
+      quality: options.quality === 'smooth' ? 'smooth' : 'high',
     };
 
     let active = false;
@@ -295,7 +299,15 @@
     let lastFrame = 0;
     let textureReady = false;
     let box = { left: 0, top: 0, width: 0, height: 0 };
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+    function applyQuality() {
+      const dprCap = Math.min(window.devicePixelRatio || 1, 2);
+      shared.maxWidth = state.quality === 'smooth'
+        ? 1280
+        : Math.min(2048, Math.max(1280, Math.round((window.innerWidth || 1920) * dprCap)));
+    }
+    applyQuality();
 
     function updateActive(next) {
       if (next === active) return;
@@ -310,7 +322,7 @@
       if (!host) return;
       const rect = host.getBoundingClientRect();
       box = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const w = Math.max(2, Math.round(rect.width * dpr));
       const h = Math.max(2, Math.round(rect.height * dpr));
       if (canvas.width !== w || canvas.height !== h) {
@@ -318,6 +330,7 @@
         canvas.height = h;
       }
       gl.viewport(0, 0, canvas.width, canvas.height);
+      applyQuality();
     }
 
     function fitToInt() {
@@ -328,7 +341,7 @@
       if (!running) return;
       rafId = requestAnimationFrame(draw);
       if (document.hidden) return;
-      if (now - lastFrame < 30) return; // 约 30fps
+      if (now - lastFrame < (state.quality === 'smooth' ? 30 : 16)) return; // 流畅约 30fps / 高清约 60fps
       lastFrame = now;
 
       if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
@@ -353,11 +366,13 @@
       try {
         // 共享降采样帧（多块玻璃同帧只做一次 drawImage）
         const frame = getSharedFrame(video);
-        gl.bindTexture(gl.TEXTURE_2D, texture);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, frame.canvas);
         state.videoSize = { w: frame.width, h: frame.height };
-        textureReady = true;
+        if (!textureReady || frame.changed) {
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, frame.canvas);
+          textureReady = true;
+        }
       } catch (err) {
         // 跨域视频会污染纹理，退回 CSS 玻璃
         textureReady = false;
@@ -444,6 +459,14 @@
         if (typeof next.edgeWidth === 'number') state.edgeWidth = Math.max(4, Math.min(30, next.edgeWidth));
         if (typeof next.dispersion === 'number') state.dispersion = Math.max(0, Math.min(0.15, next.dispersion));
         if (typeof next.radius === 'number') state.radius = Math.max(0, next.radius);
+        if (typeof next.quality === 'string') {
+          const q = next.quality === 'smooth' ? 'smooth' : 'high';
+          if (q !== state.quality) {
+            state.quality = q;
+            applyQuality();
+            lastFrame = 0;
+          }
+        }
       },
       start,
       stop,
