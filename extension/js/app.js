@@ -29,6 +29,8 @@
     showDate: true,
     showSearch: true,
     searchPosition: 'top-left',
+    searchX: 50,
+    searchY: 50,
     searchEngine: 'bing',
     currentVideoId: null,
   });
@@ -40,7 +42,7 @@
   };
 
   const FITS = ['cover', 'contain', 'fill'];
-  const SEARCH_POSITIONS = ['top-left', 'center'];
+  const SEARCH_POSITIONS = ['top-left', 'center', 'free'];
   const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
   const ROTATE_MINUTES = [1, 5, 10, 30, 60];
   const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
@@ -272,6 +274,8 @@
     s.showDate = !!s.showDate;
     s.showSearch = !!s.showSearch;
     s.searchPosition = SEARCH_POSITIONS.includes(s.searchPosition) ? s.searchPosition : DEFAULT_SETTINGS.searchPosition;
+    s.searchX = clamp(s.searchX, 0, 100, DEFAULT_SETTINGS.searchX);
+    s.searchY = clamp(s.searchY, 0, 100, DEFAULT_SETTINGS.searchY);
     s.searchEngine = ENGINES[s.searchEngine] ? s.searchEngine : DEFAULT_SETTINGS.searchEngine;
     s.currentVideoId = typeof s.currentVideoId === 'string' ? s.currentVideoId : null;
     return s;
@@ -366,6 +370,8 @@
     el.setShowDate = byId('set-show-date');
     el.setShowSearch = byId('set-show-search');
     el.setSearchPosition = byId('set-search-position');
+    el.searchDrag = byId('search-drag');
+    el.searchPositionHint = byId('search-position-hint');
     el.setEngine = byId('set-engine');
     el.btnReset = byId('btn-reset');
     el.dragLayer = byId('drag-layer');
@@ -644,6 +650,29 @@
     applyMenuGlassState();
   }
 
+  function getSearchFreeBounds() {
+    const form = el.searchForm;
+    const rect = form.getBoundingClientRect();
+    const w = form.offsetWidth || rect.width || 620;
+    const h = form.offsetHeight || rect.height || 56;
+    return { w, h, maxX: Math.max(0, window.innerWidth - w), maxY: Math.max(0, window.innerHeight - h) };
+  }
+
+  function applySearchFreePosition() {
+    const form = el.searchForm;
+    if (!form) return;
+    if (state.settings.searchPosition !== 'free') {
+      form.style.left = '';
+      form.style.top = '';
+      return;
+    }
+    const { maxX, maxY } = getSearchFreeBounds();
+    const left = Math.round(maxX * (state.settings.searchX / 100));
+    const top = Math.round(maxY * (state.settings.searchY / 100));
+    form.style.left = left + 'px';
+    form.style.top = top + 'px';
+  }
+
   function applySettings() {
     const s = state.settings;
     el.setMuted.checked = s.muted;
@@ -662,7 +691,9 @@
     el.setShowSearch.checked = s.showSearch;
     el.setSearchPosition.value = s.searchPosition;
     document.body.classList.toggle('search-top-left', s.searchPosition === 'top-left');
+    document.body.classList.toggle('search-free', s.searchPosition === 'free');
     document.body.classList.toggle('has-clock', s.showClock || s.showDate);
+    if (el.searchPositionHint) el.searchPositionHint.hidden = s.searchPosition !== 'free';
     el.setEngine.value = s.searchEngine;
 
     el.clockWrap.hidden = !(s.showClock || s.showDate);
@@ -679,6 +710,7 @@
     applyVideoProperties();
     applyVideoLook();
     applyGlassLook();
+    applySearchFreePosition();
     updateMuteUi();
     updateEmptyState();
   }
@@ -1204,9 +1236,18 @@
     });
 
     el.setSearchPosition.addEventListener('change', () => {
-      state.settings.searchPosition = SEARCH_POSITIONS.includes(el.setSearchPosition.value)
+      const next = SEARCH_POSITIONS.includes(el.setSearchPosition.value)
         ? el.setSearchPosition.value
         : DEFAULT_SETTINGS.searchPosition;
+      // 第一次切到「自由拖动」时，从当前位置开始，避免跳位
+      if (next === 'free' && state.settings.searchPosition !== 'free') {
+        const rect = el.searchForm.getBoundingClientRect();
+        const maxX = Math.max(1, window.innerWidth - rect.width);
+        const maxY = Math.max(1, window.innerHeight - rect.height);
+        state.settings.searchX = clamp(Math.round((rect.left / maxX) * 100), 0, 100, 50);
+        state.settings.searchY = clamp(Math.round((rect.top / maxY) * 100), 0, 100, 50);
+      }
+      state.settings.searchPosition = next;
       applySettings();
       persistSettings();
     });
@@ -1234,6 +1275,57 @@
     document.addEventListener('keydown', onGlobalKeydown);
 
     bindDragAndDrop();
+    bindSearchDrag();
+  }
+
+  function bindSearchDrag() {
+    const form = el.searchForm;
+    const handle = el.searchDrag;
+    if (!form || !handle) return;
+    let drag = null;
+
+    const onPointerDown = (event) => {
+      if (state.settings.searchPosition !== 'free') return;
+      if (typeof event.button === 'number' && event.button !== 0) return;
+      event.preventDefault();
+      try { handle.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ }
+      const rect = form.getBoundingClientRect();
+      drag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top };
+      document.body.classList.add('search-dragging');
+    };
+
+    const onPointerMove = (event) => {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      event.preventDefault();
+      const { w, h } = getSearchFreeBounds();
+      const maxX = Math.max(0, window.innerWidth - w);
+      const maxY = Math.max(0, window.innerHeight - h);
+      const left = clamp(drag.left + event.clientX - drag.startX, 0, maxX, 0);
+      const top = clamp(drag.top + event.clientY - drag.startY, 0, maxY, 0);
+      form.style.left = Math.round(left) + 'px';
+      form.style.top = Math.round(top) + 'px';
+    };
+
+    const finishDrag = () => {
+      if (!drag) return;
+      drag = null;
+      document.body.classList.remove('search-dragging');
+      const rect = form.getBoundingClientRect();
+      const maxX = Math.max(1, window.innerWidth - rect.width);
+      const maxY = Math.max(1, window.innerHeight - rect.height);
+      state.settings.searchX = clamp(Math.round((rect.left / maxX) * 100), 0, 100, 50);
+      state.settings.searchY = clamp(Math.round((rect.top / maxY) * 100), 0, 100, 50);
+      persistSettings();
+      applySearchFreePosition();
+    };
+
+    handle.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', finishDrag);
+    window.addEventListener('pointercancel', finishDrag);
+    window.addEventListener('resize', () => {
+      if (state.settings.searchPosition === 'free') applySearchFreePosition();
+    });
   }
 
   function onGlobalKeydown(event) {

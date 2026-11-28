@@ -450,6 +450,48 @@ body.search-top-left .empty-state {
   body.search-top-left .search { width: calc(100vw - 40px); }
 }
 
+/* ---------- 搜索框位置：自由拖动 ---------- */
+
+body.search-free .search {
+  position: fixed;
+  left: 38px;
+  top: 30px;
+  width: min(620px, calc(100vw - 90px));
+  z-index: 6;
+}
+
+.search-drag {
+  display: none;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  margin-left: -8px;
+  margin-right: -2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.search-drag .icon { width: 18px; height: 18px; stroke-width: 1.7; }
+body.search-free .search-drag { display: inline-flex; }
+.search-drag:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.search-drag:active { cursor: grabbing; }
+body.search-dragging, body.search-dragging * { cursor: grabbing !important; user-select: none !important; }
+
+/* 自由拖动模式下，设置面板的遮罩不拦截页面拖动 */
+body.search-free .panel-backdrop.visible { pointer-events: none; }
+
+@media (max-width: 640px) {
+  body.search-free .search { width: calc(100vw - 40px); left: 20px; top: 18px; }
+}
+
 /* ---------- 空状态 ---------- */
 
 .empty-state {
