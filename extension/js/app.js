@@ -275,8 +275,8 @@
     s.showDate = !!s.showDate;
     s.showSearch = !!s.showSearch;
     s.searchPosition = SEARCH_POSITIONS.includes(s.searchPosition) ? s.searchPosition : DEFAULT_SETTINGS.searchPosition;
-    // v1.4.2：默认改为顶部居中；旧版本未主动选择过位置的「左上角」自动迁移
-    if (s.searchPosition === 'top-left' && !s.searchPositionChosen) {
+    // v1.4.2：默认改为顶部居中；旧版本未主动选择过位置的「左上角 / 居中」自动迁移
+    if (!s.searchPositionChosen && (s.searchPosition === 'top-left' || s.searchPosition === 'center')) {
       s.searchPosition = 'top-center';
     }
     s.searchPositionChosen = !!s.searchPositionChosen;
