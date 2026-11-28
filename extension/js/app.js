@@ -28,7 +28,8 @@
     showClock: true,
     showDate: true,
     showSearch: true,
-    searchPosition: 'top-left',
+    searchPosition: 'top-center',
+    searchPositionChosen: false,
     searchX: 50,
     searchY: 50,
     searchEngine: 'bing',
@@ -42,7 +43,7 @@
   };
 
   const FITS = ['cover', 'contain', 'fill'];
-  const SEARCH_POSITIONS = ['top-left', 'center', 'free'];
+  const SEARCH_POSITIONS = ['top-center', 'top-left', 'center', 'free'];
   const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
   const ROTATE_MINUTES = [1, 5, 10, 30, 60];
   const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
@@ -274,6 +275,11 @@
     s.showDate = !!s.showDate;
     s.showSearch = !!s.showSearch;
     s.searchPosition = SEARCH_POSITIONS.includes(s.searchPosition) ? s.searchPosition : DEFAULT_SETTINGS.searchPosition;
+    // v1.4.2：默认改为顶部居中；旧版本未主动选择过位置的「左上角」自动迁移
+    if (s.searchPosition === 'top-left' && !s.searchPositionChosen) {
+      s.searchPosition = 'top-center';
+    }
+    s.searchPositionChosen = !!s.searchPositionChosen;
     s.searchX = clamp(s.searchX, 0, 100, DEFAULT_SETTINGS.searchX);
     s.searchY = clamp(s.searchY, 0, 100, DEFAULT_SETTINGS.searchY);
     s.searchEngine = ENGINES[s.searchEngine] ? s.searchEngine : DEFAULT_SETTINGS.searchEngine;
@@ -691,6 +697,7 @@
     el.setShowSearch.checked = s.showSearch;
     el.setSearchPosition.value = s.searchPosition;
     document.body.classList.toggle('search-top-left', s.searchPosition === 'top-left');
+    document.body.classList.toggle('search-top-center', s.searchPosition === 'top-center');
     document.body.classList.toggle('search-free', s.searchPosition === 'free');
     document.body.classList.toggle('has-clock', s.showClock || s.showDate);
     if (el.searchPositionHint) el.searchPositionHint.hidden = s.searchPosition !== 'free';
@@ -1248,6 +1255,7 @@
         state.settings.searchY = clamp(Math.round((rect.top / maxY) * 100), 0, 100, 50);
       }
       state.settings.searchPosition = next;
+      state.settings.searchPositionChosen = true;
       applySettings();
       persistSettings();
     });

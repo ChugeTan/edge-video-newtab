@@ -450,6 +450,33 @@ body.search-top-left .empty-state {
   body.search-top-left .search { width: calc(100vw - 40px); }
 }
 
+/* ---------- 搜索框位置：顶部居中 ---------- */
+
+body.search-top-center .stage {
+  align-items: center;
+  justify-content: flex-start;
+  padding: 30px 24px;
+}
+
+body.search-top-center .search {
+  width: min(620px, calc(100vw - 48px));
+}
+
+body.search-top-center .empty-state {
+  align-items: center;
+}
+
+/* 宽屏时钟与搜索框可并排：搜索框保持在最顶部；窄屏才下移避让 */
+@media (max-width: 1000px) {
+  body.search-top-center.has-clock .stage { padding-top: 142px; }
+}
+
+@media (max-width: 640px) {
+  body.search-top-center .stage { padding: 18px 20px; }
+  body.search-top-center.has-clock .stage { padding-top: 122px; }
+  body.search-top-center .search { width: calc(100vw - 40px); }
+}
+
 /* ---------- 搜索框位置：自由拖动 ---------- */
 
 body.search-free .search {

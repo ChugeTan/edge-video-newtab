@@ -14,7 +14,7 @@
 - **播放列表**：上一个 / 下一个、随机播放、1～60 分钟自动轮换
 - **WebGL 液态玻璃搜索框**：实时磨砂、边缘透镜折射、色散、按法线方向的高光；5 个滑杆可调（磨砂强度、玻璃浓度、边缘折射、镜片厚度、色散）
 - **玻璃快捷菜单**：右上角单个「≡」按钮，内含上一个视频 / 下一个视频 / 静音 / 设置，和搜索框使用同一套玻璃材质
-- **页面元素**：时钟、日期、搜索框均可显示 / 隐藏；搜索框位置可选「左上角 / 居中 / 自由拖动」，自由拖动模式下拖住搜索框左侧手柄即可摆到任意位置，坐标自动记忆；支持 Bing、百度、Google
+- **页面元素**：时钟、日期、搜索框均可显示 / 隐藏；搜索框位置可选「顶部居中 / 左上角 / 居中 / 自由拖动」（默认顶部居中），自由拖动模式下拖住搜索框左侧手柄即可摆到任意位置，坐标自动记忆；支持 Bing、百度、Google
 - **播放控制**：音量、播放速度、画面填充方式可调
 - **完全本地**：视频与设置只保存在本机，扩展不收集、不上传任何数据
 
@@ -49,7 +49,7 @@
 已在 **Microsoft Edge 加载项商店** 上架：
 
 - 名称：Chugetan视频新标签页
-- 版本：开发版 v1.4.1；商店 v1.3.0 Live，v1.4.0（改名版）审核中，v1.4.1（自由拖动）待提交
+- 版本：开发版 v1.4.2；商店 v1.3.0 Live，v1.4.0（改名版）审核中，v1.4.2（顶部居中 + 自由拖动）待提交
 - Store ID：`0RDCKBMWDVNB`
 - CRX ID：`ddccmlebbnfkjbfkkkpcdfpgonmidgni`
 
@@ -105,7 +105,7 @@ preview/        预览截图
 - [隐私政策](store/privacy-policy.md)
 - [提交指南](store/submission-guide.md) / [审核测试说明](store/review-notes.md)
 - [提交记录](store/submission-record.md)
-- 发行包：[chugetan-video-new-tab-v1.4.1.zip](store/package/chugetan-video-new-tab-v1.4.1.zip)
+- 发行包：[chugetan-video-new-tab-v1.4.2.zip](store/package/chugetan-video-new-tab-v1.4.2.zip)
 - 截图、宣传图、商店 Logo
 
 ## 📄 更多文档
