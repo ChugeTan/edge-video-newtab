@@ -49,7 +49,7 @@
 已在 **Microsoft Edge 加载项商店** 上架：
 
 - 名称：Chugetan视频新标签页
-- 版本：v1.4.0 Live（改名版）；v1.5.0（顶部居中 + 自由拖动 + 玻璃画质）已提交审核，In review
+- 版本：v1.4.0 Live；v1.5.0（顶部居中 + 自由拖动 + 玻璃画质）审核中；v1.6.0（WebGL2 液态玻璃镜头）待提交
 - Store ID：`0RDCKBMWDVNB`
 - CRX ID：`ddccmlebbnfkjbfkkkpcdfpgonmidgni`
 
@@ -88,6 +88,12 @@ preview/        预览截图
 
 实际渲染锁定 30fps，只渲染搜索框大小区域，日常开销很小。详见 [docs/performance-test.md](docs/performance-test.md)。
 
+## 🙏 致谢
+
+- 液态玻璃镜头着色器核心（bevel 高度场、边缘折射、色散、mipmap 磨砂、菲涅耳/焦散等）
+  移植并改编自 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT，
+  Copyright (c) 2026 Bilal Abdullah Gürşen），完整许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
 ## 🔒 隐私
 
 - 不收集、不上传、不分享任何个人数据；无分析、广告、追踪或第三方 SDK
@@ -105,7 +111,7 @@ preview/        预览截图
 - [隐私政策](store/privacy-policy.md)
 - [提交指南](store/submission-guide.md) / [审核测试说明](store/review-notes.md)
 - [提交记录](store/submission-record.md)
-- 发行包：[chugetan-video-new-tab-v1.5.0.zip](store/package/chugetan-video-new-tab-v1.5.0.zip)
+- 发行包：[chugetan-video-new-tab-v1.6.0.zip](store/package/chugetan-video-new-tab-v1.6.0.zip)
 - 截图、宣传图、商店 Logo
 
 ## 📄 更多文档

@@ -1,23 +1,27 @@
 /* =========================================================================
- * 液态玻璃搜索框 · WebGL 实时渲染（精细版）
- * 直接把背景视频作为纹理，用片元着色器实时计算：
- *   - 圆角玻璃边缘的倒角透镜折射（分层剖面 + 轻微放大）
- *   - 边缘色散（R/B 通道按折射方向错位，强度可调）
- *   - 磨砂（多重采样模糊，边缘更清晰、中心更雾）
- *   - 按法线方向的高光、内倒角阴影、亮度/饱和度/暗化/tint
- * 只渲染搜索框这一小块画布（约 660x56 CSS px），开销很小。
+ * 液态玻璃 · WebGL2 实时渲染（镜头着色器移植版）
+ *
+ * 玻璃镜头着色器的核心思路移植自 bilalgursen/liquid-glass（MIT）：
+ *   - bevel 高度场法线、镜片放大 + 边缘折射
+ *   - 沿折射方向的 7 次色散采样
+ *   - 菲涅耳边缘光、内阴影、顶部反射、底部焦散
+ *   - 磨砂使用纹理 mipmap（textureLod），比逐像素多采样更平滑
+ * 原实现基于页面 DOM 快照；这里改为直接采样背景视频纹理，并保留搜索框/菜单的接口。
+ *
+ * 参考项目：https://github.com/bilalgursen/liquid-glass （MIT License，
+ * Copyright (c) 2026 Bilal Abdullah Gürşen）
  * ========================================================================= */
 (() => {
   'use strict';
 
-  const VERT = `
-    attribute vec2 aPos;
+  const VERT = `#version 300 es
+    in vec2 aPos;
     void main() {
       gl_Position = vec4(aPos, 0.0, 1.0);
     }
   `;
 
-  const FRAG = `
+  const FRAG = `#version 300 es
     precision highp float;
 
     uniform sampler2D uVideo;
@@ -25,39 +29,41 @@
     uniform float uDpr;
     uniform vec2 uBoxOrigin;     // 搜索框左上角（CSS px，视口坐标）
     uniform vec2 uViewport;      // 视口 CSS 尺寸
-    uniform vec2 uVideoSize;     // 视频固有尺寸
+    uniform vec2 uVideoSize;     // 视频纹理尺寸
     uniform float uVideoScale;   // 视频 CSS transform: scale
     uniform int uFit;            // 0=cover 1=contain 2=fill
     uniform float uBlur;         // 磨砂半径（CSS px）
     uniform float uTint;         // 玻璃底色不透明度 0..0.2
     uniform float uRefract;      // 边缘折射位移（CSS px）
-    uniform float uBrightness;   // 背景亮度
-    uniform float uDim;          // 暗化遮罩 0..0.8
-    uniform float uSat;          // 饱和度
+    uniform float uBrightness;
+    uniform float uDim;
+    uniform float uSat;
     uniform float uEdgeWidth;    // 镜片厚度（折射环带宽度，CSS px）
     uniform float uDispersion;   // 色散强度 0..0.12
-    uniform float uRadius;       // 圆角半径（0 = 自动取高度一半，即胶囊形）
+    uniform float uRadius;       // 圆角半径（0 = 自动取高度一半）
+
+    out vec4 fragColor;
 
     vec2 screenToVideoUV(vec2 screenPos) {
       vec2 disp;
       if (uFit == 2) {
         disp = uViewport;
       } else if (uFit == 1) {
-        float s = min(uViewport.x / uVideoSize.x, uViewport.y / uVideoSize.y);
+        float s = min(uViewport.x / max(uVideoSize.x, 1.0), uViewport.y / max(uVideoSize.y, 1.0));
         disp = uVideoSize * s;
       } else {
-        float s = max(uViewport.x / uVideoSize.x, uViewport.y / uVideoSize.y);
+        float s = max(uViewport.x / max(uVideoSize.x, 1.0), uViewport.y / max(uVideoSize.y, 1.0));
         disp = uVideoSize * s;
       }
       disp *= uVideoScale;
       vec2 off = (uViewport - disp) * 0.5;
-      return (screenPos - off) / disp;
+      vec2 uv = (screenPos - off) / max(disp, vec2(1.0));
+      return clamp(uv, vec2(0.0), vec2(1.0));
     }
 
-    vec3 sampleVideo(vec2 screenPos) {
+    vec3 backdrop(vec2 screenPos, float lod) {
       vec2 uv = screenToVideoUV(screenPos);
-      uv = clamp(uv, vec2(0.0), vec2(1.0));
-      return texture2D(uVideo, uv).rgb;
+      return textureLod(uVideo, uv, max(lod, 0.0)).rgb;
     }
 
     float sdPill(vec2 p, vec2 halfSize, float r) {
@@ -65,19 +71,11 @@
       return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
     }
 
-    vec3 blurSample(vec2 screenPos, float radius) {
-      if (radius < 0.6) return sampleVideo(screenPos);
-      vec3 acc = sampleVideo(screenPos);
-      float weight = 1.0;
-      for (int i = 0; i < 24; i++) {
-        float fi = float(i) + 0.5;
-        float ang = fi * 2.39996323;
-        float r = sqrt(fi / 24.0) * radius;
-        vec2 off = vec2(cos(ang), sin(ang)) * r;
-        acc += sampleVideo(screenPos + off);
-        weight += 1.0;
-      }
-      return acc / weight;
+    // 参考实现的 bevel 高度场：边缘陡、内侧柔和
+    float heightField(vec2 p, vec2 halfSize, float corner, float bevel) {
+      float d = sdPill(p, halfSize, corner);
+      float t = pow(clamp(-d / max(bevel, 0.001), 0.0, 1.0), 1.0 / 1.4);
+      return sqrt(1.0 - (1.0 - t) * (1.0 - t));
     }
 
     void main() {
@@ -85,71 +83,120 @@
       vec2 local = vec2(gl_FragCoord.x / uDpr, canvasCss.y - gl_FragCoord.y / uDpr);
       vec2 halfSize = canvasCss * 0.5;
       vec2 p = local - halfSize;
+
       float corner = min(halfSize.x, halfSize.y);
       if (uRadius > 0.5) {
         corner = min(uRadius, min(halfSize.x, halfSize.y));
       }
+      float dist = sdPill(p, halfSize, corner);
+      float inside = -dist;
+      float bevel = clamp(uEdgeWidth, 4.0, halfSize.y * 0.9);
 
-      float sd = sdPill(p, halfSize, corner);
-      float inside = -sd;
+      // 高度场、法线、深度
+      float h = heightField(p, halfSize, corner, bevel);
+      float e = 1.25;
+      vec2 grad = vec2(
+        heightField(p + vec2(e, 0.0), halfSize, corner, bevel) - h,
+        heightField(p + vec2(0.0, e), halfSize, corner, bevel) - h) / e;
+      vec3 normal = normalize(vec3(-grad * 40.0, 1.0));
+      float depth = clamp(1.0 - h, 0.0, 1.0);
 
-      // 圆角矩形外法线（中心差分）
-      vec2 e = vec2(0.75, 0.0);
-      float gx = sdPill(p + e.xy, halfSize, corner) - sdPill(p - e.xy, halfSize, corner);
-      float gy = sdPill(p + e.yx, halfSize, corner) - sdPill(p - e.yx, halfSize, corner);
-      vec2 n = normalize(vec2(gx, gy) + vec2(0.0001));
+      float edge = clamp(inside / bevel, 0.0, 1.0);
+      float edgePow = pow(edge, 1.55);
 
-      // ===== 边缘倒角透镜：外层陡、内层柔和，并带轻微放大 =====
-      float ew = max(4.0, min(uEdgeWidth, halfSize.y * 0.9));
-      float t = clamp(inside / ew, 0.0, 1.0);       // 0 = 玻璃边缘，1 = 环带内沿
-      float bevel = pow(1.0 - t, 1.65);              // 折射强度剖面
-      vec2 dirIn = -n;                               // 指向玻璃内部
+      // SDF 梯度：指向玻璃内部的反方向
+      vec2 gradSd = vec2(
+        sdPill(p + vec2(e, 0.0), halfSize, corner) - dist,
+        sdPill(p + vec2(0.0, e), halfSize, corner) - dist) / e;
+      vec2 nDir = normalize(gradSd + vec2(1e-6));   // 向外
+      vec2 dirIn = -nDir;                           // 向内
 
-      vec2 samplePos = local + dirIn * (uRefract * bevel);
-      // 轻微透镜放大：越靠边缘，背景被向外拉伸一点
-      vec2 rel = samplePos - halfSize;
-      samplePos = halfSize + rel * (1.0 - 0.05 * bevel);
+      // 磨砂：mipmap LOD（参考 frosted() 的做法）
+      float sigma = uBlur * mix(0.08, 1.0, smoothstep(0.0, bevel * 2.2, inside));
+      float texelsPerCss = max(uVideoSize.x / max(uViewport.x, 1.0), 1e-4);
+      float lod = max(log2(max(sigma * texelsPerCss * 0.8, 1.0)) - 0.5, 0.0);
 
-      // ===== 磨砂：边缘更清晰、中心更雾 =====
-      float blurAmt = uBlur * mix(0.10, 1.0, smoothstep(0.0, ew * 2.4, inside));
-      blurAmt = max(blurAmt, 0.6);
-      vec2 fragScreen = uBoxOrigin + samplePos;
-      vec3 col = blurSample(fragScreen, blurAmt);
+      // 镜片：中心轻微放大，边缘向内折射
+      float mag = uRefract * 0.018;
+      vec2 magnified = p / (1.0 + mag * h);
+      vec2 bend = dirIn * (uRefract * 0.62 * edgePow);
+      vec2 at = halfSize + magnified + bend;
 
-      // ===== 色散：R/B 通道在边缘按折射方向错位 =====
-      float dispersion = uDispersion * bevel;
-      if (dispersion > 0.002) {
-        vec2 chroma = dirIn * (uRefract * dispersion);
-        vec3 cR = sampleVideo(fragScreen - chroma);
-        vec3 cB = sampleVideo(fragScreen + chroma);
-        col.r = mix(col.r, cR.r, 0.75 * bevel);
-        col.b = mix(col.b, cB.b, 0.75 * bevel);
+      // 色散：沿折射方向做 7 个读数
+      vec2 spread = dirIn * (uRefract * uDispersion * 1.15 * edgePow);
+      bool split = dot(spread, spread) > 0.20;
+
+      vec3 col;
+      if (sigma > 1.2) {
+        float radius = sigma * 0.9;
+        vec3 acc = backdrop(uBoxOrigin + at, lod);
+        float wsum = 1.0;
+        for (int i = 0; i < 8; i++) {
+          float fi = float(i) + 0.5;
+          float a = fi * 2.39996323;
+          float rr = sqrt(fi / 8.0) * radius;
+          acc += backdrop(uBoxOrigin + at + vec2(cos(a), sin(a)) * rr, lod);
+          wsum += 1.0;
+        }
+        col = acc / wsum;
+      } else {
+        col = backdrop(uBoxOrigin + at, 0.0);
       }
 
-      // ===== 颜色处理（与页面视频层保持一致） =====
+      if (split) {
+        float wl = max(lod - 1.0, 0.0);
+        vec3 s0 = backdrop(uBoxOrigin + at + spread, wl);
+        vec3 s1 = backdrop(uBoxOrigin + at + spread * 0.6667, wl);
+        vec3 s2 = backdrop(uBoxOrigin + at + spread * 0.3333, wl);
+        vec3 s3 = backdrop(uBoxOrigin + at, wl);
+        vec3 s4 = backdrop(uBoxOrigin + at - spread * 0.3333, wl);
+        vec3 s5 = backdrop(uBoxOrigin + at - spread * 0.6667, wl);
+        vec3 s6 = backdrop(uBoxOrigin + at - spread, wl);
+        col = vec3(
+          (s0.r + s1.r * 0.6667 + s2.r * 0.3333) * 0.5,
+          (s1.g * 0.3333 + s2.g * 0.6667 + s3.g + s4.g * 0.6667 + s5.g * 0.3333) / 3.0,
+          (s4.b * 0.3333 + s5.b * 0.6667 + s6.b) * 0.5);
+      }
+
+      // 顶部反射
+      float ny = p.y / max(halfSize.y, 1.0);
+      float nx = p.x / max(halfSize.x, 1.0);
+      float top = (1.0 - smoothstep(-0.1, 0.9, ny)) * (1.0 - nx * 0.10) * 0.10;
+      col *= 1.0 - top;
+
+      // 颜色处理（与页面视频层一致）
       col *= uBrightness;
-      float luma = dot(col, vec3(0.299, 0.587, 0.114));
-      col = mix(vec3(luma), col, uSat);
+      float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      col = max(mix(vec3(luma), col, uSat), 0.0);
       col = mix(col, vec3(0.008, 0.016, 0.04), uDim);
       col = mix(col, vec3(0.055, 0.071, 0.11), uTint);
 
-      // ===== 玻璃高光与倒角阴影（按法线方向给主光） =====
-      float rim = smoothstep(1.8, 0.0, inside);
-      float bevelShade = smoothstep(0.0, 5.0, inside) * smoothstep(13.0, 5.0, inside);
-      vec3 lightDir = normalize(vec3(-0.35, 0.85, 0.55));
-      vec3 n3 = normalize(vec3(n * (0.9 + 0.5 * clamp(1.0 - t, 0.0, 1.0)), 0.65));
-      float spec = pow(clamp(dot(n3, lightDir), 0.0, 1.0), 6.0);
-      col += vec3(0.75, 0.82, 0.98) * rim * (0.10 + 0.28 * spec);
-      col *= 1.0 - 0.16 * bevelShade;
+      // 内阴影带
+      float up = clamp(-nDir.y, 0.0, 1.0);
+      float down = clamp(nDir.y, 0.0, 1.0);
+      float right = clamp(nDir.x, 0.0, 1.0);
+      float left = clamp(-nDir.x, 0.0, 1.0);
+      float rimBand = 1.0 - smoothstep(0.0, bevel * 0.9, inside);
+      col *= 1.0 - rimBand * (up + left * 0.6 + right * 0.3 + down * 0.15) * 0.10;
 
-      // 上亮下暗的整体明暗
-      float v = local.y / max(canvasCss.y, 1.0);
-      col *= 1.0 - 0.06 * smoothstep(0.55, 1.0, v);
-      col += vec3(0.02, 0.024, 0.03) * (1.0 - smoothstep(0.0, 0.4, v));
+      // 菲涅耳边缘光 + 边框高光；镜面反射取玻璃外侧的视频颜色
+      float fresnel = pow(clamp(1.0 - normal.z, 0.0, 1.0), 6.0);
+      float rimLine = 1.0 - smoothstep(0.0, 1.8, abs(dist + 1.4));
+      vec3 mirror = backdrop(uBoxOrigin + halfSize + p + nDir * (bevel * 0.55), 0.0);
+      vec3 edgeCol = mix(vec3(1.0), mirror, 0.35);
+      float studio = right * right + left * left * 0.55 + up * up * 0.22;
+      col += edgeCol * rimLine * (0.16 + 0.10 * studio);
+      col += vec3(1.0, 0.95, 0.90) * fresnel * 0.10 * (0.4 + right * 0.6);
 
-      // 外轮廓 1px 抗锯齿（画布本身还会被 CSS 圆角裁切）
+      // 底部焦散暖光
+      col += vec3(1.0, 0.90, 0.80) * smoothstep(0.65, 0.98, depth) * down * 0.12;
+
+      // 画布顶部微高光
+      col += vec3(0.03, 0.035, 0.04) * (1.0 - smoothstep(0.0, 0.35, local.y / max(canvasCss.y, 1.0)));
+
+      // 外轮廓抗锯齿（画布本身还会被 CSS 圆角裁切）
       float alpha = smoothstep(-0.75, 0.75, inside);
-      gl_FragColor = vec4(clamp(col, 0.0, 1.0), alpha);
+      fragColor = vec4(clamp(col, 0.0, 1.0), alpha);
     }
   `;
 
@@ -209,14 +256,14 @@
   function create(canvas, video, options = {}) {
     let gl = null;
     try {
-      gl = canvas.getContext('webgl', {
+      gl = canvas.getContext('webgl2', {
         alpha: true,
         antialias: false,
         depth: false,
         stencil: false,
         premultipliedAlpha: false,
         preserveDrawingBuffer: false,
-      }) || canvas.getContext('experimental-webgl');
+      });
     } catch (err) {
       gl = null;
     }
@@ -251,7 +298,7 @@
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
     const u = (name) => gl.getUniformLocation(program, name);
@@ -364,13 +411,13 @@
       }
 
       try {
-        // 共享降采样帧（多块玻璃同帧只做一次 drawImage）
         const frame = getSharedFrame(video);
         state.videoSize = { w: frame.width, h: frame.height };
+        gl.bindTexture(gl.TEXTURE_2D, texture);
         if (!textureReady || frame.changed) {
-          gl.bindTexture(gl.TEXTURE_2D, texture);
           gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, frame.canvas);
+          gl.generateMipmap(gl.TEXTURE_2D);
           textureReady = true;
         }
       } catch (err) {
@@ -385,6 +432,8 @@
       gl.enableVertexAttribArray(aPos);
       gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.uniform1i(uniforms.uVideo, 0);
       gl.uniform2f(uniforms.uCanvasPx, canvas.width, canvas.height);
       gl.uniform1f(uniforms.uDpr, dpr);
