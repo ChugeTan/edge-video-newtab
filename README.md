@@ -10,7 +10,7 @@
 
 ## ✨ 功能
 
-- **视频背景**：内置示例视频；可添加本地视频文件（直接拖进页面）或视频直链
+- **视频背景**：内置 **GTA6 延时摄影默认壁纸**（1080p60，20.8 MB，可删除）；也可添加本地视频文件（直接拖进页面）或视频直链
 - **播放列表**：上一个 / 下一个、随机播放、1～60 分钟自动轮换
 - **WebGL 液态玻璃搜索框**：实时磨砂、边缘透镜折射、色散、按法线方向的高光；5 个滑杆可调（磨砂强度、玻璃浓度、边缘折射、镜片厚度、色散）；**画质可切换**（高清：高分辨率纹理 + 24 采样模糊 + 60fps；流畅：30fps）
 - **玻璃快捷菜单**：右上角单个「≡」按钮，内含上一个视频 / 下一个视频 / 静音 / 设置，和搜索框使用同一套玻璃材质
@@ -49,7 +49,7 @@
 已在 **Microsoft Edge 加载项商店** 上架：
 
 - 名称：Chugetan视频新标签页
-- 版本：v1.5.0 Live；v1.6.0（WebGL2 液态玻璃镜头）已提交审核，In review
+- 版本：v1.7.0（GTA6 默认壁纸 + WebGL2 液态玻璃镜头）待提交；v1.6.0 已提交审核
 - Store ID：`0RDCKBMWDVNB`
 - CRX ID：`ddccmlebbnfkjbfkkkpcdfpgonmidgni`
 
@@ -94,6 +94,11 @@ preview/        预览截图
   移植并改编自 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT，
   Copyright (c) 2026 Bilal Abdullah Gürşen），完整许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
+## ⚠️ 内置素材说明
+
+- 内置默认壁纸为《GTA6 延时摄影》视频（1080p60，20.8 MB）。该视频版权归原权利人所有，本项目仅作为演示素材内置并可按需删除；如权利人提出要求，将移除该素材。
+- 示例视频与用户添加的视频都只保存在本机，不会上传。
+
 ## 🔒 隐私
 
 - 不收集、不上传、不分享任何个人数据；无分析、广告、追踪或第三方 SDK
@@ -111,7 +116,7 @@ preview/        预览截图
 - [隐私政策](store/privacy-policy.md)
 - [提交指南](store/submission-guide.md) / [审核测试说明](store/review-notes.md)
 - [提交记录](store/submission-record.md)
-- 发行包：[chugetan-video-new-tab-v1.6.0.zip](store/package/chugetan-video-new-tab-v1.6.0.zip)
+- 发行包：[chugetan-video-new-tab-v1.7.0.zip](store/package/chugetan-video-new-tab-v1.7.0.zip)
 - 截图、宣传图、商店 Logo
 
 ## 📄 更多文档

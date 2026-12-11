@@ -55,7 +55,7 @@
 
   const BUILTIN_DEMO = Object.freeze({
     id: 'builtin-demo',
-    name: '示例背景（可删除）',
+    name: 'GTA6 延时摄影（默认壁纸，可删除）',
     kind: 'builtin',
     src: 'media/demo.mp4',
     addedAt: 0,
@@ -314,7 +314,7 @@
     document.body.classList.add('ready');
 
     if (state.freshInstall) {
-      toast('已启用示例背景：点右上角 ≡ 菜单 → 设置，即可换成自己的视频（也可以把视频文件直接拖进页面）', 5600);
+      toast('已启用默认壁纸：点右上角 ≡ 菜单 → 设置，即可换成自己的视频（也可以把视频文件直接拖进页面）', 5600);
     }
 
     // 新标签页尽量把焦点给搜索框，方便直接打字
@@ -395,6 +395,15 @@
     const rawVideos = await storageGet('videos');
     const videos = Array.isArray(rawVideos) ? rawVideos.filter(isValidVideoRecord) : [];
     state.videos = videos;
+
+    // v1.7.0：内置壁纸从示例视频换成 GTA6 延时摄影
+    const builtin = state.videos.find((v) => v.id === BUILTIN_DEMO.id);
+    if (builtin && (builtin.name !== BUILTIN_DEMO.name || builtin.src !== BUILTIN_DEMO.src || builtin.kind !== BUILTIN_DEMO.kind)) {
+      builtin.name = BUILTIN_DEMO.name;
+      builtin.src = BUILTIN_DEMO.src;
+      builtin.kind = BUILTIN_DEMO.kind;
+      await persistVideos();
+    }
 
     const initialized = await storageGet('initialized');
     state.freshInstall = !initialized;
@@ -879,7 +888,7 @@
 
   function describeVideo(record) {
     if (record.kind === 'local') return `本地视频 · ${formatBytes(record.size)}`;
-    if (record.kind === 'builtin') return '内置示例';
+    if (record.kind === 'builtin') return '内置壁纸';
     try { return '视频链接 · ' + new URL(record.src).hostname; } catch (e) { return '视频链接'; }
   }
 

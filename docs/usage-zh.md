@@ -10,7 +10,7 @@
 
 ![设置面板](preview-settings.png)
 
-> 以上为实际运行截图，视频背景是内置的示例动画；你可以在设置里换成任意本地视频。
+> 以上为实际运行截图，视频背景是内置的 GTA6 延时摄影默认壁纸（1080p60，可删除）；你可以在设置里换成任意本地视频。
 
 ---
 
@@ -112,4 +112,4 @@ D:\EdgeVideoNewTab\
 
 - 视频数据存放在扩展的 IndexedDB（`vnt-videos` 数据库）里；设置和视频列表在 `chrome.storage.local`（键名 `settings` / `videos` / `initialized`）。
 - 想改默认效果：编辑 `js/app.js` 顶部的 `DEFAULT_SETTINGS`，或直接改 `css/style.css`；改完到 `edge://extensions/` 点「重新加载」。
-- 示例背景视频是 `media/demo.mp4`（可删除，也可换成自己的视频）。
+- 内置默认壁纸是 `media/demo.mp4`（GTA6 延时摄影，1080p60；可删除，也可换成自己的视频）。

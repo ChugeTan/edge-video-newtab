@@ -12,7 +12,7 @@ Turn your Edge new tab into a private cinema.
 Chugetan Video New Tab replaces the default new tab page with a looping video background and a real-time rendered liquid-glass search bar. Frost, lens refraction and chromatic dispersion are all adjustable.
 
 Features
-• Video background: built-in demo video, plus local video files (drag & drop) or direct video URLs.
+• Video background: built-in GTA6 time-lapse wallpaper (1080p60, removable), plus local video files (drag & drop) or direct video URLs.
 • Playlist: manage multiple videos, previous / next, shuffle and auto-rotation (1-60 minutes).
 • Liquid-glass search bar: WebGL real-time frost, edge lens refraction and dispersion; 5 sliders: frost, tint, refraction, lens thickness, dispersion; glass quality can be set to High (higher-resolution texture, mipmap frost, 60fps) or Smooth (30fps); the lens refraction, dispersion and rim light are rendered in real time with WebGL2.
 • Page elements: show / hide clock, date and search bar; search bar position (top-center / top-left / center / free-drag, top-center by default). In free-drag mode, grab the handle on the left of the search bar and place it anywhere; the position is remembered; Bing, Baidu and Google search providers.
