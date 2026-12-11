@@ -49,7 +49,7 @@
 已在 **Microsoft Edge 加载项商店** 上架：
 
 - 名称：Chugetan视频新标签页
-- 版本：v1.7.0（GTA6 默认壁纸 + WebGL2 液态玻璃镜头）待提交；v1.6.0 已提交审核
+- 版本：v1.7.0（GTA6 默认壁纸 + WebGL2 液态玻璃镜头）已提交审核，In review；当前在架 v1.5.0
 - Store ID：`0RDCKBMWDVNB`
 - CRX ID：`ddccmlebbnfkjbfkkkpcdfpgonmidgni`
 
